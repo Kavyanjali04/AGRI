@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-Climate Intelligence Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c7744 0%, #5a8f29 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .chat-container {
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 15px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot .message-content {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .message-text {
+            line-height: 1.5;
+        }
+
+        .input-container {
+            padding: 20px;
+            background: white;
+            border-top: 2px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #user-input:focus {
+            border-color: #667eea;
+        }
+
+        #send-button {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        #send-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .suggestions {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .suggestion-chips {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .suggestion-chip {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .suggestion-chip:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .sources-panel {
+            background: #e8f5e8;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+        }
+
+        .source-item {
+            background: white;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+        }
+
+        .source-meta {
+            font-size: 0.8em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .confidence-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #e7f3ff;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .confidence-bar {
+            flex: 1;
+            height: 6px;
+            background: #dee2e6;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.5s ease;
+        }
+
+        .typing-indicator {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #e9ecef;
+            border-radius: 15px;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .typing-dots::after {
+            content: '...';
+            animation: typing 1.5s infinite;
+        }
+
+        @keyframes typing {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .data-source {
+            font-size: 0.8em;
+            color: #6c757d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 Agri-Climate Intelligence Assistant</h1>
+            <p>Ask questions about India's agriculture with government data</p>
+        </div>
+
+        <div class="suggestions">
+            <div class="suggestion-chips">
+                <div class="suggestion-chip" onclick="useSuggestion(this)">Show wheat production in Punjab</div>
+                <div class="suggestion-chip" onclick="useSuggestion(this)">Rainfall impact on agriculture</div>
+                <div class="suggestion-chip" onclick="useSuggestion(this)">Compare crop production</div>
+                <div class="suggestion-chip" onclick="useSuggestion(this)">Climate effects on farming</div>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    <div class="message-content">
+                        <div class="message-text">
+                            Welcome! I can help you analyze India's agricultural data and climate patterns.
+                            <br><br>
+                            <strong>📊 Try asking about:</strong>
+                            <br>• Crop production trends
+                            <br>• Climate impact analysis  
+                            <br>• Regional comparisons
+                            <br><br>
+                            <em>All answers include source citations from government datasets.</em>
+                        </div>
+                        <div class="data-source">Powered by data.gov.in • Ministry of Agriculture</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-container">
+                <input type="text" id="user-input" placeholder="Ask about agriculture and climate patterns..." onkeypress="handleKeyPress(event)">
+                <button id="send-button" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class AgriClimateAssistant {
+            constructor() {
+                this.apiBase = 'http://localhost:5000/api';
+            }
+            
+            async sendQuery(query) {
+                try {
+                    const response = await fetch(`${this.apiBase}/query`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ query: query })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    return await response.json();
+                } catch (error) {
+                    console.error('API call failed:', error);
+                    return {
+                        status: 'error',
+                        answer: 'Unable to connect to backend service. Please make sure the Python server is running on localhost:5000'
+                    };
+                }
+            }
+        }
+
+        const assistant = new AgriClimateAssistant();
+
+        function addMessage(text, sender, claims = [], confidence = null) {
+            const messagesDiv = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            const messageText = document.createElement('div');
+            messageText.className = 'message-text';
+            messageText.innerHTML = text;
+            
+            messageContent.appendChild(messageText);
+            
+            if (sender === 'bot' && claims && claims.length > 0) {
+                if (confidence !== null) {
+                    const confidenceDiv = document.createElement('div');
+                    confidenceDiv.className = 'confidence-indicator';
+                    confidenceDiv.innerHTML = `
+                        <span>Overall Confidence: ${Math.round(confidence * 100)}%</span>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${confidence * 100}%"></div>
+                        </div>
+                    `;
+                    messageContent.appendChild(confidenceDiv);
+                }
+                
+                const sourcesPanel = document.createElement('div');
+                sourcesPanel.className = 'sources-panel';
+                sourcesPanel.innerHTML = '<strong>📚 Data Sources & Citations:</strong>';
+                
+                claims.forEach((claim, index) => {
+                    const claimDiv = document.createElement('div');
+                    claimDiv.className = 'source-item';
+                    claimDiv.innerHTML = `
+                        <div><strong>Claim ${index + 1}:</strong> ${claim.statement}</div>
+                        <div class="source-meta">
+                            <strong>Source:</strong> ${claim.sources[0].dataset_name}<br>
+                            <strong>Ministry:</strong> ${claim.sources[0].ministry}<br>
+                            <strong>Method:</strong> ${claim.derivation_method}<br>
+                            <strong>Confidence:</strong> ${Math.round(claim.confidence * 100)}%
+                        </div>
+                    `;
+                    sourcesPanel.appendChild(claimDiv);
+                });
+                
+                messageContent.appendChild(sourcesPanel);
+            }
+            
+            messageDiv.appendChild(messageContent);
+            messagesDiv.appendChild(messageDiv);
+            
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messagesDiv = document.getElementById('chat-messages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing-indicator';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            const typingText = document.createElement('div');
+            typingText.className = 'typing-indicator';
+            typingText.innerHTML = 'Analyzing government data <span class="typing-dots"></span>';
+            
+            messageContent.appendChild(typingText);
+            typingDiv.appendChild(messageContent);
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            return typingDiv;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addMessage(message, 'user');
+            input.value = '';
+            
+            const typingIndicator = showTypingIndicator();
+            
+            try {
+                const response = await assistant.sendQuery(message);
+                removeTypingIndicator();
+                
+                if (response.status === 'success') {
+                    addMessage(
+                        response.answer, 
+                        'bot', 
+                        response.claims, 
+                        response.overall_confidence
+                    );
+                } else {
+                    addMessage(response.answer, 'bot');
+                }
+                
+            } catch (error) {
+                removeTypingIndicator();
+                addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+            }
+        }
+
+        function useSuggestion(element) {
+            document.getElementById('user-input').value = element.textContent;
+            document.getElementById('user-input').focus();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        document.getElementById('user-input').focus();
+    </script>
+</body>
+</html>
